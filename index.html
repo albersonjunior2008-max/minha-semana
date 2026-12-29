@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Minha semana</title>
+<link rel="icon" id="ico">
 <meta name="claude:search" content="Quadro pessoal de tarefas por etapas. Cada tarefa mostra o próximo passo, um botão para marcar como feito, o status, o prazo e anotações curtas. Lista simples para acompanhar demandas da semana.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
@@ -213,7 +214,16 @@ function card(t){
   return a;
 }
 
+// Ícone da aba: vermelho com o número de demandas abertas; verde quando zera
+function icone(){
+  const n=tasks.filter(t=>t.status!=="done").length;
+  const txt=n?(n>99?"99":n):"✓";
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${n?"#e11d24":"#15803d"}"/><text x="32" y="47" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="${String(txt).length>1?40:46}" fill="#fff">${txt}</text></svg>`;
+  $("#ico").href="data:image/svg+xml,"+encodeURIComponent(svg);
+}
+
 function render(){
+  icone();
   const f=document.activeElement;
   if(f&&$("#list").contains(f)&&(f.tagName==="SELECT"||(f.tagName==="INPUT"&&f.type!=="checkbox"&&f.value))){dirty=true;return}
   dirty=false;
