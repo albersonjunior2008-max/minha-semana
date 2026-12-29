@@ -86,6 +86,10 @@ article h3{font-size:.98rem;line-height:1.3;margin:6px 0;color:var(--ink)}
 .foot .link{padding:2px 0}
 .more .add input{width:100%}
 #new{max-width:520px}
+.steps li{display:flex;align-items:flex-start;gap:4px}
+.steps li label{flex:1}
+.rm{border:0;background:none;color:var(--mute);font-size:.8rem;padding:4px 6px;flex:none}
+.rm[data-sure]{color:#e11d24;font-weight:700}
 .data{display:flex;gap:14px;flex-wrap:wrap}
 #impf{width:100%}
 #impf[hidden]{display:none}
@@ -168,14 +172,24 @@ function card(t){
   a.append(el("h3",{textContent:t.title}));
 
   const next=t.steps.findIndex(s=>!s.done);
-  const small=mini.has(t.id);
+  const editing=open.has(t.id), small=mini.has(t.id)&&!editing;
   a.append(el("ul",{className:"steps"},...t.steps.map((s,k)=>{
     if(small&&k!==next)return null;
     const c=el("input",{type:"checkbox",checked:s.done});
     c.onchange=()=>{c.blur();tick(t,k,c.checked)};
-    return el("li",{className:s.done?"ok":k===next?"next":""},el("label",{},c,el("span",{textContent:s.text})));
+    let x=null;
+    if(editing){
+      x=el("button",{type:"button",className:"rm",textContent:"✕",title:"Excluir etapa",ariaLabel:"Excluir etapa: "+s.text});
+      x.onclick=()=>{
+        if(!x.dataset.sure){x.dataset.sure=1;x.textContent="Excluir?";return}
+        t.steps.splice(k,1);last=null;$("#undo").hidden=true;
+        if(t.steps.length)autoStatus(t);
+        save(t);
+      };
+    }
+    return el("li",{className:s.done?"ok":k===next?"next":""},el("label",{},c,el("span",{textContent:s.text})),x);
   }).filter(Boolean)));
-  if(t.steps.length>1){
+  if(t.steps.length>1&&!editing){
     const tg=el("button",{type:"button",className:"link toggle",textContent:small?`▸ Ver todos os passos (${t.steps.length})`:"▾ Encolher",ariaExpanded:!small});
     tg.onclick=()=>{small?mini.delete(t.id):mini.add(t.id);keepMini();render()};
     a.append(tg);
@@ -186,7 +200,7 @@ function card(t){
   const sel=el("select",{ariaLabel:"Mover para"},...Object.entries(ST).map(([v,l])=>el("option",{value:v,textContent:l})));
   sel.value=t.status;
   sel.onchange=()=>{t.status=sel.value;sel.blur();save(t)};
-  const more=el("button",{type:"button",className:"link",textContent:open.has(t.id)?"Fechar":"Detalhes",ariaExpanded:open.has(t.id)});
+  const more=el("button",{type:"button",className:"link",textContent:open.has(t.id)?"Fechar":"Editar",ariaExpanded:open.has(t.id)});
   more.onclick=()=>{open.has(t.id)?open.delete(t.id):open.add(t.id);render()};
   a.append(el("div",{className:"foot"},sel,more));
   if(!open.has(t.id))return a;
@@ -199,9 +213,9 @@ function card(t){
     f.onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;inp.value="";inp.blur();fn(v);save(t)};
     return f;
   };
+  box.append(form("Nova etapa","Incluir",v=>{t.steps.push({text:v,done:false});autoStatus(t)}));
   box.append(form("Anotação rápida","Anotar",v=>{t.notes=[{d:today(),text:v},...(t.notes||[])].slice(0,30)}));
   if(notes.length)box.append(el("ul",{className:"hist"},...notes.map(x=>el("li",{textContent:`${x.d} · ${x.text}`}))));
-  box.append(form("Nova etapa","Incluir",v=>{t.steps.push({text:v,done:false});autoStatus(t)}));
   const due=el("input",{type:"date",value:t.due||""});
   due.onchange=()=>{t.due=due.value;due.blur();save(t)};
   const del=el("button",{type:"button",className:"del",textContent:"Excluir tarefa"});
