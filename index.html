@@ -85,7 +85,8 @@ article h3{font-size:.98rem;line-height:1.3;margin:6px 0;color:var(--ink)}
 .foot select{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 6px;font-size:.8rem}
 .foot .link{padding:2px 0}
 .more .add input{width:100%}
-#new{max-width:520px}
+#new{max-width:640px;margin:0 0 10px}
+#na{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:0 8px}
 .steps li{display:flex;align-items:flex-start;gap:4px}
 .steps li label{flex:1}
 .rm{border:0;background:none;color:var(--mute);font-size:.8rem;padding:4px 6px;flex:none}
@@ -104,15 +105,16 @@ nav button.first{margin-left:auto}
 <main>
   <h1>Minha semana</h1>
   <nav id="nav"></nav>
+  <form id="new" class="add" hidden>
+    <input type="text" id="nt" placeholder="Título do novo card" aria-label="Título do novo card" maxlength="120">
+    <select id="na" aria-label="Área"><option>CLT</option><option>FGTS</option><option>INSS</option><option>Sistemas</option><option selected>Outras</option></select>
+    <button>+ Novo card</button>
+  </form>
   <div class="share"><button type="button" id="copy" class="btn">Copiar resumo para o WhatsApp</button><textarea id="out" rows="12" aria-label="Resumo" hidden></textarea></div>
   <div id="msg" role="status">Carregando…</div>
   <div class="share data"><button type="button" class="del" id="exp">Copiar meus dados</button><button type="button" class="del" id="imp">Importar dados</button>
 <form id="impf" hidden><textarea id="impt" rows="4" aria-label="Dados copiados" placeholder="Cole aqui os dados copiados"></textarea><button class="btn">Carregar no quadro</button></form></div>
   <div id="list"></div>
-  <form id="new" class="add" hidden>
-    <input type="text" id="nt" placeholder="Nova tarefa" aria-label="Nova tarefa" maxlength="120">
-    <button>Adicionar</button>
-  </form>
 </main>
 <div id="undo" hidden><span>Etapa concluída</span><button type="button">Desfazer</button></div>
 <script>
@@ -304,7 +306,8 @@ $("#new").onsubmit=e=>{
   const v=$("#nt").value.trim();
   if(!v)return;
   $("#nt").value="";
-  const t={id:"t"+Date.now(),title:v,about:"",status:"todo",due:"",order:Date.now(),steps:[],notes:[]};
+  const g=$("#na").value;
+  const t={id:"t"+Date.now(),group:g==="Outras"?"":g,title:v,about:"",status:"todo",due:"",order:Date.now(),steps:[],notes:[]};
   tasks.push(t);open.add(t.id);area="Todas";save(t);
 };
 
